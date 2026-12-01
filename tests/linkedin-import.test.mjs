@@ -118,6 +118,18 @@ test('a title above the link is kept, and a slug fills in when the paste has no 
   assert.equal(offers[1].url, `https://www.linkedin.com/jobs/view/${B}`);
 });
 
+test('JSON-LD and markup flattened around the link never become title or company', () => {
+  const text = [
+    '"name": "Browse jobs" }, "description": "New jobs matching your job alert", "publisher": { "@type": "Organization", "name": "LinkedIn", "url": "https://www.linkedin.com/" } }',
+    `<div class="job-card"><span>Analyst</span></div>`,
+    `https://www.linkedin.com/jobs/view/${A}`,
+  ].join('\n');
+  const [offer] = linkedInOffers(linkedInJobsFromText(text), text);
+  assert.equal(offer.title, 'Job alert');
+  assert.equal(offer.company, 'LinkedIn');
+  assert.equal(offer.url, `https://www.linkedin.com/jobs/view/${A}`);
+});
+
 test('a tracking number on the link line does not take that posting\'s title', () => {
   const own = '4400001234';
   const other = '4400005678';
